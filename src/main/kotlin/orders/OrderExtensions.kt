@@ -1,18 +1,29 @@
 package orders
 
-/**
- * Applies a percentage discount to every product in the order.
- *
- * Hint: use [products] to read the current list, [removeProductById] and
- * [addProduct] to replace each product with a discounted copy.
- * Use [Product.copy] to create a new product with a modified price.
- *
- * @param discountPercent discount percentage (e.g. 10 means 10%)
- * @param logger optional callback invoked with a log message for each product
- */
+
 fun Order.applyDiscount(
     discountPercent: Int,
     logger: ((String) -> Unit)? = null
 ) {
-    // TODO: apply discount to each product using extension + scoped functions
+    if (discountPercent !in 0..100) {
+        throw IllegalStateException("Discount must be between 0 and 100")
+    }
+
+    for (product in products) {
+        val discountedPrice = product.price * (100 - discountPercent) / 100
+
+        val finalPrice = if (discountedPrice < 1) 1 else discountedPrice
+
+        val discountedProduct = product.copy(price = finalPrice)
+
+        removeProductById(productId = product.id)
+
+        addProduct(discountedProduct)
+
+        logger?.invoke(
+            "Product '${product.name}' (${product.price}₽) " +
+                    "-> ${discountedProduct.price}₽ (-$discountPercent%)"
+        )
+    }
+
 }
